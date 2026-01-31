@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Local Test Case Generator - Generate test cases powered by Ollama LLM">
+    <meta name="theme-color" content="#10b981">
+    <title>Local Test Case Generator</title>
+    <style>
+/* Main Stylesheet - Dark Theme */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #10b981;
+    --primary-dark: #059669;
+    --primary-light: #d1fae5;
+    --success-color: #10b981;
+    --success-light: #d1fae5;
+    --error-color: #ef4444;
+    --error-light: #fee2e2;
+    --warning-color: #f59e0b;
+    --warning-light: #fef3c7;
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --bg-tertiary: #3a3a3a;
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+    --text-tertiary: #808080;
+    --border-color: #404040;
+    --border-light: #2d2d2d;
+    --shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    line-height: 1.6;
+    letter-spacing: 0.3px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    padding: 40px 32px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-md);
+    border-radius: 0;
+    animation: slideDownFade 0.6s ease-out;
+}
+
+@keyframes slideDownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header h1 {
+    font-size: 2.75rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+/* Chat Section */
+.chat-section {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-light);
+    min-height: 400px;
+    max-height: 600px;
+}
+
+.system-message {
+    background: linear-gradient(135deg, #0f5238 0%, #064e3b 100%);
+    border-left: 4px solid var(--primary-color);
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow);
+    animation: slideInLeft 0.4s ease-out;
+    color: #a7f3d0;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.user-message {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    word-wrap: break-word;
+    max-width: 80%;
+    margin-left: auto;
+    box-shadow: var(--shadow-md);
+    animation: slideInRight 0.4s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.assistant-message {
+    background-color: #2d2d2d;
+    color: var(--text-primary);
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    word-wrap: break-word;
+    max-width: 100%;
+    border: 1px solid #404040;
+    animation: slideInLeft 0.4s ease-out;
+}
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 16px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.spinner {
+    border: 4px solid var(--border-color);
+    border-top-color: #10b981;
+    border-right-color: #10b981;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Error Banner */
+.error-banner {
+    background: linear-gradient(135deg, #7f1d1d 0%, #5f1a1a 100%);
+    border-left: 4px solid var(--error-color);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#errorMessage {
+    color: #fca5a5;
+    font-size: 0.95rem;
+    flex: 1;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #fca5a5;
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Form Section */
+.form-section {
+    padding: 20px;
+    background-color: #2d2d2d;
+    border-top: 1px solid #404040;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #404040;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background-color: #1a1a1a;
+    resize: vertical;
+}
+
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-primary:disabled {
+    background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+.btn-secondary {
+    background-color: #2d2d2d;
+    color: var(--text-primary);
+    border: 2px solid #404040;
+}
+
+.btn-secondary:hover {
+    background-color: #3a3a3a;
+    border-color: #10b981;
+    color: #10b981;
+    transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+/* Results Section */
+.results-section {
+    background-color: var(--bg-secondary);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    padding: 28px;
+    overflow-y: auto;
+    max-height: 800px;
+    animation: fadeInUp 0.6s ease-out 0.1s both;
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #404040;
+}
+
+.results-header h2 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+
+.results-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.results-stats {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* Test Cases */
+.testcases-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.testcase-card {
+    background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+    border-left: 4px solid #10b981;
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid #404040;
+}
+
+.testcase-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-color: #10b981;
+}
+
+.testcase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 12px;
+}
+
+.testcase-id {
+    background-color: #10b981;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.testcase-priority {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.priority-high {
+    background: linear-gradient(135deg, #7f1d1d 0%, #5f1a1a 100%);
+    color: #fca5a5;
+}
+
+.priority-medium {
+    background: linear-gradient(135deg, #78350f 0%, #5a2d0c 100%);
+    color: #fed7aa;
+}
+
+.priority-low {
+    background: linear-gradient(135deg, #064e3b 0%, #042f31 100%);
+    color: #a7f3d0;
+}
+
+.testcase-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.testcase-description {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.testcase-content {
+    display: none;
+}
+
+.testcase-content.expanded {
+    display: block;
+}
+
+.testcase-section {
+    margin-top: 12px;
+}
+
+.testcase-section-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.testcase-steps {
+    list-style: none;
+    padding-left: 0;
+}
+
+.testcase-steps li {
+    padding: 6px 0 6px 28px;
+    position: relative;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.testcase-steps li:before {
+    content: attr(data-index);
+    position: absolute;
+    left: 0;
+    background-color: #10b981;
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.testcase-expected {
+    background: linear-gradient(135deg, #064e3b 0%, #042f31 100%);
+    border-left: 4px solid var(--success-color);
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: #a7f3d0;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+}
+
+.testcase-expected strong {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.copy-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.copy-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    padding: 24px 32px;
+    border-top: 1px solid #404040;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+    border-radius: 0;
+}
+
+/* Utilities */
+.hidden {
+    display: none !important;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mb-1 { margin-bottom: 8px; }
+.mb-2 { margin-bottom: 16px; }
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+
+    .results-section {
+        max-height: 600px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header h1 {
+        font-size: 2rem;
+    }
+
+    .header {
+        padding: 24px 20px;
+        margin-bottom: 20px;
+    }
+
+    .main-content {
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .chat-container {
+        min-height: 300px;
+        max-height: 400px;
+        padding: 16px;
+    }
+
+    .results-section {
+        max-height: 500px;
+        padding: 16px;
+    }
+
+    .testcase-card {
+        padding: 16px;
+    }
+
+    .results-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .results-actions {
+        width: 100%;
+    }
+
+    .results-actions .btn-secondary {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 8px;
+    }
+
+    .header {
+        padding: 16px 12px;
+        margin-bottom: 16px;
+    }
+
+    .header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+    }
+
+    .subtitle {
+        font-size: 0.9rem;
+    }
+
+    .main-content {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .chat-container {
+        min-height: 250px;
+        max-height: 350px;
+        padding: 12px;
+    }
+
+    .form-section {
+        padding: 12px;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+
+    .results-section {
+        max-height: 400px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .testcase-card {
+        padding: 12px;
+    }
+
+    .testcase-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .footer {
+        padding: 16px 12px;
+        font-size: 0.85rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header" role="banner">
+            <h1>🧪 Local Test Case Generator</h1>
+            <p class="subtitle">Generate comprehensive test cases powered by Ollama LLM</p>
+        </header>
+
+        <main class="main-content" role="main">
+            <!-- Chat Interface -->
+            <section class="chat-section" aria-label="Chat Interface">
+                <div class="chat-container" id="chatMessages" role="log" aria-label="Chat messages">
+                    <div class="system-message" role="status">
+                        <p>Welcome! Enter a user story below to generate test cases automatically.</p>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div class="loading-spinner" id="loadingSpinner" style="display: none;" role="status" aria-live="polite">
+                    <div class="spinner"></div>
+                    <p>Generating test cases...</p>
+                </div>
+
+                <!-- Error Banner -->
+                <div class="error-banner" id="errorBanner" style="display: none;" role="alert">
+                    <p id="errorMessage"></p>
+                    <button onclick="clearError()" class="close-btn" aria-label="Close error message">✕</button>
+                </div>
+
+                <!-- Input Form -->
+                <form id="testcaseForm" class="form-section" role="form">
+                    <div class="form-group">
+                        <label for="userStory">User Story</label>
+                        <textarea 
+                            id="userStory" 
+                            placeholder="Enter your user story... (e.g., 'As a user, I want to reset my password so that I can regain access')"
+                            rows="4"
+                            maxlength="5000"
+                            required
+                            aria-describedby="charCount"></textarea>
+                        <small id="charCount">0 / 5000</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modelSelect">Model</label>
+                            <select id="modelSelect" aria-label="Select AI model">
+                                <option value="llama3.2:latest">Llama 3.2 (Recommended)</option>
+                                <option value="gemma:7b">Gemma 7B</option>
+                                <option value="gemma3:4b">Gemma3 4B</option>
+                                <option value="gemma3:latest">Gemma3 Latest</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button type="submit" class="btn-primary" aria-label="Generate test cases">Generate Test Cases</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;" aria-label="Generated Test Cases">
+                <div class="results-header">
+                    <h2>Generated Test Cases</h2>
+                    <div class="results-actions">
+                        <button class="btn-secondary" onclick="clearResults()" aria-label="Clear all test cases">Clear</button>
+                    </div>
+                </div>
+
+                <div class="results-stats" role="status">
+                    <span id="testCountLabel"></span>
+                    <span id="modelLabel"></span>
+                    <span id="timeLabel"></span>
+                </div>
+
+                <div class="testcases-container" id="testcasesContainer" role="region" aria-label="Test cases list"></div>
+            </section>
+        </main>
+
+        <footer class="footer" role="contentinfo">
+            <p>Powered by Ollama | Open Source Test Case Generator</p>
+        </footer>
+    </div>
+
+    <script>
+/**
+ * Utility Functions
+ */
+
+// Generate UUID
+function generateUUID() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
+// Validate user story
+function validateUserStory(story) {
+    if (!story || story.trim().length === 0) {
+        return { valid: false, message: '⚠️ Please enter a user story' };
+    }
+    if (story.length < 10) {
+        return { valid: false, message: '⚠️ User story must be at least 10 characters' };
+    }
+    if (story.length > 5000) {
+        return { valid: false, message: '⚠️ User story must be less than 5000 characters' };
+    }
+    return { valid: true };
+}
+
+// Format date
+function formatDate(isoString) {
+    const date = new Date(isoString);
+    return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+// Format duration
+function formatDuration(ms) {
+    const seconds = Math.floor(ms / 1000);
+    if (seconds < 60) return `${seconds}s`;
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes}m ${seconds % 60}s`;
+}
+
+// Escape HTML
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+// Copy to clipboard
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        console.log('Copied to clipboard');
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+    });
+}
+
+// Debounce
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Throttle
+function throttle(func, limit) {
+    let inThrottle;
+    return function(...args) {
+        if (!inThrottle) {
+            func.apply(this, args);
+            inThrottle = true;
+            setTimeout(() => inThrottle = false, limit);
+        }
+    };
+}
+
+/**
+ * API Client
+ */
+const apiClient = {
+    baseUrl: 'http://localhost:8000',
+
+    async healthCheck() {
+        try {
+            const response = await fetch(`${this.baseUrl}/health`);
+            return response.ok;
+        } catch (error) {
+            console.error('Health check failed:', error);
+            return false;
+        }
+    },
+
+    async generateTestCases(userStory, model) {
+        try {
+            const response = await fetch(`${this.baseUrl}/generate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    user_story: userStory,
+                    model: model
+                })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                return {
+                    success: true,
+                    data: data
+                };
+            } else {
+                return {
+                    success: false,
+                    error: data.detail || 'Unknown error'
+                };
+            }
+        } catch (error) {
+            console.error('API error:', error);
+            return {
+                success: false,
+                error: error.message
+            };
+        }
+    }
+};
+
+/**
+ * Formatter
+ */
+const formatter = {
+    formatTestCases(data) {
+        if (!data || !data.test_cases) return [];
+        return data.test_cases.map((testcase, index) => ({
+            id: testcase.id || `TC-${String(index + 1).padStart(3, '0')}`,
+            title: testcase.title || `Test Case ${index + 1}`,
+            description: testcase.description || '',
+            priority: testcase.priority || 'medium',
+            preconditions: testcase.preconditions || [],
+            steps: testcase.steps || [],
+            expectedResult: testcase.expected_result || testcase.expectedResult || ''
+        }));
+    }
+};
+
+/**
+ * UI Manager
+ */
+const uiManager = {
+    updateCharCount() {
+        const textarea = document.getElementById('userStory');
+        const count = textarea.value.length;
+        document.getElementById('charCount').textContent = `${count} / 5000`;
+    },
+
+    showError(message) {
+        const banner = document.getElementById('errorBanner');
+        const errorMsg = document.getElementById('errorMessage');
+        errorMsg.textContent = message;
+        banner.style.display = 'flex';
+    },
+
+    hideError() {
+        const banner = document.getElementById('errorBanner');
+        banner.style.display = 'none';
+    },
+
+    showLoading() {
+        const spinner = document.getElementById('loadingSpinner');
+        spinner.style.display = 'flex';
+    },
+
+    hideLoading() {
+        const spinner = document.getElementById('loadingSpinner');
+        spinner.style.display = 'none';
+    },
+
+    disableForm(disabled) {
+        const form = document.getElementById('testcaseForm');
+        const inputs = form.querySelectorAll('input, textarea, select, button');
+        inputs.forEach(input => {
+            input.disabled = disabled;
+        });
+    },
+
+    addUserMessage(message) {
+        const chat = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = 'user-message';
+        div.textContent = message;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    },
+
+    displayResults(data) {
+        const section = document.getElementById('resultsSection');
+        const container = document.getElementById('testcasesContainer');
+        const testcases = formatter.formatTestCases(data);
+
+        document.getElementById('testCountLabel').textContent = `${testcases.length} test cases`;
+        document.getElementById('modelLabel').textContent = `Model: ${data.model || 'Unknown'}`;
+        document.getElementById('timeLabel').textContent = `Generated in ${data.generation_time ? formatDuration(data.generation_time * 1000) : 'N/A'}`;
+
+        container.innerHTML = testcases.map(tc => `
+            <div class="testcase-card" onclick="toggleTestCase(this)">
+                <div class="testcase-header">
+                    <div>
+                        <span class="testcase-id">${tc.id}</span>
+                        <span class="testcase-priority priority-${tc.priority}">${tc.priority}</span>
+                    </div>
+                </div>
+                <h3 class="testcase-title">${escapeHtml(tc.title)}</h3>
+                <p class="testcase-description">${escapeHtml(tc.description)}</p>
+                <div class="testcase-content">
+                    <div class="testcase-section">
+                        <div class="testcase-section-title">Preconditions</div>
+                        <ul class="testcase-steps">
+                            ${tc.preconditions.map((p, i) => `<li data-index="${i + 1}">${escapeHtml(p)}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="testcase-section">
+                        <div class="testcase-section-title">Steps</div>
+                        <ol class="testcase-steps">
+                            ${tc.steps.map((s, i) => `<li data-index="${i + 1}">${escapeHtml(s)}</li>`).join('')}
+                        </ol>
+                    </div>
+                    <div class="testcase-expected">
+                        <strong>Expected Result:</strong>
+                        ${escapeHtml(tc.expectedResult)}
+                    </div>
+                    <button class="copy-btn" onclick="copyTestCaseCode(event, ${testcases.indexOf(tc)})">Copy Test Case</button>
+                </div>
+            </div>
+        `).join('');
+
+        section.style.display = 'block';
+        currentTestCases = testcases;
+    }
+};
+
+/**
+ * Chat Manager
+ */
+const chatManager = {
+    savePreference(key, value) {
+        localStorage.setItem(`pref_${key}`, value);
+    },
+
+    getPreference(key, defaultValue) {
+        return localStorage.getItem(`pref_${key}`) || defaultValue;
+    },
+
+    addMessage(message) {
+        const history = this.getHistory();
+        history.push(message);
+        localStorage.setItem('chat_history', JSON.stringify(history));
+    },
+
+    getHistory() {
+        const history = localStorage.getItem('chat_history');
+        return history ? JSON.parse(history) : [];
+    }
+};
+
+/**
+ * Global Functions
+ */
+let currentTestCases = [];
+
+function clearError() {
+    uiManager.hideError();
+}
+
+function clearResults() {
+    const section = document.getElementById('resultsSection');
+    section.style.display = 'none';
+    document.getElementById('testcasesContainer').innerHTML = '';
+    currentTestCases = [];
+}
+
+function copyTestCaseCode(event, index) {
+    event.stopPropagation();
+    const tc = currentTestCases[index];
+    const code = `
+Test Case: ${tc.title}
+Priority: ${tc.priority}
+Description: ${tc.description}
+
+Preconditions:
+${tc.preconditions.map(p => `- ${p}`).join('\n')}
+
+Steps:
+${tc.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+
+Expected Result:
+${tc.expectedResult}
+    `.trim();
+    copyToClipboard(code);
+}
+
+function toggleTestCase(card) {
+    const content = card.querySelector('.testcase-content');
+    content.classList.toggle('expanded');
+}
+
+// Initialize app
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('Initializing Local Test Case Generator...');
+
+    const form = document.getElementById('testcaseForm');
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const userStory = document.getElementById('userStory').value.trim();
+        const model = document.getElementById('modelSelect').value;
+
+        const validation = validateUserStory(userStory);
+        if (!validation.valid) {
+            uiManager.showError(validation.message);
+            return;
+        }
+
+        uiManager.hideError();
+        chatManager.savePreference('lastModel', model);
+        uiManager.showLoading();
+        uiManager.disableForm(true);
+        uiManager.addUserMessage(userStory);
+
+        const result = await apiClient.generateTestCases(userStory, model);
+        uiManager.hideLoading();
+        uiManager.disableForm(false);
+
+        if (result.success) {
+            chatManager.addMessage({
+                type: 'request',
+                userStory: userStory,
+                model: model,
+                timestamp: new Date().toISOString()
+            });
+            uiManager.displayResults(result.data);
+            document.getElementById('userStory').value = '';
+            uiManager.updateCharCount();
+        } else {
+            uiManager.showError(`❌ Failed to generate test cases: ${result.error}`);
+            chatManager.addMessage({
+                type: 'error',
+                error: result.error,
+                userStory: userStory,
+                timestamp: new Date().toISOString()
+            });
+        }
+    });
+
+    const textarea = document.getElementById('userStory');
+    textarea.addEventListener('input', debounce(uiManager.updateCharCount, 300));
+
+    const isBackendReady = await apiClient.healthCheck();
+    if (!isBackendReady) {
+        uiManager.showError(
+            '⚠️ Cannot connect to backend at localhost:8000. ' +
+            'Make sure the server is running: python backend/app.py'
+        );
+    }
+
+    const lastModel = chatManager.getPreference('lastModel', 'llama3.2:latest');
+    document.getElementById('modelSelect').value = lastModel;
+
+    console.log('✅ Application ready');
+});
+    </script>
+</body>
+</html>
